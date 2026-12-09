@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>팔도 맛 기행: 우리 땅 밥상 차리기</title>
+  <meta name="description" content="중학교 1학년 사회·지리 수업용 한국 지도 탐험 및 지역 특산물 밥상 차리기 게임" />
+  <meta name="theme-color" content="#C85A32" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/traveler_char.png" />
+  <link rel="apple-touch-icon" href="assets/traveler_char.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header class="hud-header">
+      <div class="hud-brand">
+        <span class="brand-badge">중1 사회·지리</span>
+        <h1 class="brand-title">팔도 맛 기행</h1>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill" title="해결한 퀴즈 수">
+          <span class="stat-label">퀴즈</span>
+          <strong id="stat-quiz">0 / 20</strong>
+        </div>
+        <div class="stat-pill" title="획득한 지역 특산물">
+          <span class="stat-label">특산물</span>
+          <strong id="stat-food">0 / 20</strong>
+        </div>
+        <div class="stat-pill stat-score" title="탐험 점수">
+          <span class="stat-label">점수</span>
+          <strong id="stat-score">0점</strong>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-open-bapsang" class="btn-primary" type="button">
+          <span>🍚 밥상 차리기</span>
+          <span id="bapsang-badge" class="badge-dot hidden"></span>
+        </button>
+        <button id="btn-open-dex" class="btn-secondary" type="button">📖 도감</button>
+        <button id="btn-sound" class="btn-icon" type="button" aria-label="효과음 켜기/끄기" title="효과음">🔊</button>
+        <button id="btn-help" class="btn-icon" type="button" aria-label="도움말" title="도움말">?</button>
+      </div>
+    </header>
+
+    <!-- Main Game Area -->
+    <main class="game-stage">
+      <div class="map-viewport" id="map-viewport">
+        <div class="map-board" id="map-board">
+          <img src="assets/korea_map_bg.jpg" alt="대한민국 일러스트 지도" class="map-bg-img" draggable="false" />
+
+          <!-- Region Pins Layer -->
+          <div id="pins-layer" class="pins-layer"></div>
+
+          <!-- Walking Character -->
+          <div id="player" class="player" aria-label="탐험가 캐릭터">
+            <div class="player-shadow"></div>
+            <img src="assets/traveler_char.png" alt="탐험가" class="player-sprite" draggable="false" />
+            <div class="player-tag">나</div>
+          </div>
+        </div>
+
+        <!-- Floating Current Location / Arrival Prompt -->
+        <div id="arrival-banner" class="arrival-banner hidden">
+          <div class="arrival-info">
+            <span id="arrival-region-tag" class="region-tag">수도권</span>
+            <strong id="arrival-region-name">이천·서울</strong>
+            <span id="arrival-progress" class="arrival-progress">0/2 해결</span>
+          </div>
+          <button id="btn-enter-region" class="btn-enter" type="button">탐험하기 (Space)</button>
+        </div>
+
+        <!-- Floating Mini Hint -->
+        <div class="map-hint-toast" id="map-hint-toast">
+          방향키 또는 화면 왼쪽 조이스틱으로 이동해 지역을 탐험하세요!
+        </div>
+
+        <!-- Tablet Virtual D-Pad (Bottom Left) -->
+        <div class="dpad-container" id="dpad-container" aria-label="이동 방향키">
+          <div class="dpad-ring">
+            <button class="dpad-btn dpad-up" data-dir="up" type="button" aria-label="위로 이동">▲</button>
+            <button class="dpad-btn dpad-left" data-dir="left" type="button" aria-label="왼쪽으로 이동">◀</button>
+            <div class="dpad-center">🧭</div>
+            <button class="dpad-btn dpad-right" data-dir="right" type="button" aria-label="오른쪽으로 이동">▶</button>
+            <button class="dpad-btn dpad-down" data-dir="down" type="button" aria-label="아래로 이동">▼</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Region Quest & Quiz Modal -->
+  <div id="quiz-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card quiz-card">
+      <div class="modal-header">
+        <div>
+          <span id="quiz-region-badge" class="region-tag">지역</span>
+          <h2 id="quiz-region-title">지역 이름</h2>
+        </div>
+        <button id="btn-close-quiz" class="btn-close" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <p id="quiz-region-desc" class="region-desc"></p>
+
+      <!-- 2 Quests Selector Tabs -->
+      <div class="quest-tabs" id="quest-tabs">
+        <button class="quest-tab active" data-qidx="0" type="button">
+          <span class="qtab-type">지리 퀴즈</span>
+          <span class="qtab-status" id="qtab-status-0">미해결</span>
+        </button>
+        <button class="quest-tab" data-qidx="1" type="button">
+          <span class="qtab-type">사회·인문 퀴즈</span>
+          <span class="qtab-status" id="qtab-status-1">미해결</span>
+        </button>
+      </div>
+
+      <!-- Quiz Body -->
+      <div class="quiz-body">
+        <div class="quiz-question-box">
+          <span id="quiz-category-pill" class="category-pill">지리</span>
+          <p id="quiz-question-text" class="question-text"></p>
+        </div>
+
+        <div id="quiz-options" class="quiz-options"></div>
+
+        <!-- Feedback & Explanation -->
+        <div id="quiz-feedback" class="quiz-feedback hidden">
+          <div id="feedback-header" class="feedback-header"></div>
+          <p id="feedback-explain" class="feedback-explain"></p>
+          <div id="reward-preview" class="reward-preview hidden">
+            <img id="reward-img" src="" alt="특산물" />
+            <div>
+              <span class="reward-label">획득한 지역 특산물</span>
+              <strong id="reward-name"></strong>
+              <span id="reward-cat" class="reward-cat"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bapsang (Dining Table) Builder Modal -->
+  <div id="bapsang-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card bapsang-card">
+      <div class="modal-header">
+        <div>
+          <span class="region-tag">나만의 한 상</span>
+          <h2>팔도 특산물 밥상 차리기</h2>
+        </div>
+        <button id="btn-close-bapsang" class="btn-close" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="bapsang-layout">
+        <!-- Left: Soban Table -->
+        <div class="soban-panel">
+          <div class="soban-stage" id="soban-stage">
+            <img src="assets/bapsang_table.jpg" alt="전통 소반 밥상" class="soban-bg" draggable="false" />
+
+            <!-- 6 Table Slots -->
+            <button class="table-slot slot-side" data-slot="side" type="button">
+              <span class="slot-placeholder">🥬 반찬·김치</span>
+            </button>
+            <button class="table-slot slot-dessert" data-slot="dessert" type="button">
+              <span class="slot-placeholder">🍵 후식·차</span>
+            </button>
+            <button class="table-slot slot-main1" data-slot="main1" type="button">
+              <span class="slot-placeholder">🍖 주반찬 1</span>
+            </button>
+            <button class="table-slot slot-main2" data-slot="main2" type="button">
+              <span class="slot-placeholder">🐟 주반찬 2</span>
+            </button>
+            <button class="table-slot slot-rice" data-slot="rice" type="button">
+              <span class="slot-placeholder">🍚 밥·주식</span>
+            </button>
+            <button class="table-slot slot-soup" data-slot="soup" type="button">
+              <span class="slot-placeholder">🍲 국·찌개</span>
+            </button>
+          </div>
+
+          <!-- Bapsang Score & Title -->
+          <div class="bapsang-evaluation">
+            <div class="eval-top">
+              <div>
+                <span class="eval-label">오늘의 밥상 칭호</span>
+                <h3 id="bapsang-title">아직 차려지지 않은 소반</h3>
+              </div>
+              <div class="eval-score-box">
+                <span>밥상 점수</span>
+                <strong id="bapsang-score">0점</strong>
+              </div>
+            </div>
+            <p id="bapsang-comment" class="eval-comment">퀴즈를 풀어 특산물을 모은 뒤, 오른쪽 목록에서 음식을 눌러 밥상에 올려보세요!</p>
+          </div>
+
+          <!-- Student Name & Save PNG -->
+          <div class="bapsang-export-bar">
+            <input type="text" id="student-name-input" placeholder="이름 입력 (예: 1학년 3반 홍길동)" maxlength="20" />
+            <button id="btn-save-bapsang" class="btn-primary" type="button">📸 인증샷 저장</button>
+          </div>
+        </div>
+
+        <!-- Right: Collected Specialties Inventory -->
+        <div class="inventory-panel">
+          <div class="inventory-header">
+            <h3>모은 특산물 (<span id="inv-count">0</span>/20)</h3>
+            <p class="inv-tip" id="inv-tip">음식을 누르면 알맞은 밥상 자리에 놓입니다. 자리를 눌러 비울 수도 있어요.</p>
+          </div>
+
+          <div class="inv-filters" id="inv-filters">
+            <button class="filter-chip active" data-cat="all" type="button">전체</button>
+            <button class="filter-chip" data-cat="rice" type="button">🍚 밥·주식</button>
+            <button class="filter-chip" data-cat="soup" type="button">🍲 국·찌개</button>
+            <button class="filter-chip" data-cat="main" type="button">🍖 주반찬</button>
+            <button class="filter-chip" data-cat="side" type="button">🥬 반찬</button>
+            <button class="filter-chip" data-cat="dessert" type="button">🍵 후식</button>
+          </div>
+
+          <div id="inventory-grid" class="inventory-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Encyclopedia (도감) Modal -->
+  <div id="dex-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card dex-card">
+      <div class="modal-header">
+        <div>
+          <span class="region-tag">사회·지리 학습 노트</span>
+          <h2>팔도 특산물 & 지리 도감</h2>
+        </div>
+        <button id="btn-close-dex" class="btn-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div id="dex-grid" class="dex-grid"></div>
+    </div>
+  </div>
+
+  <!-- Help Modal -->
+  <div id="help-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card help-card">
+      <div class="modal-header">
+        <div>
+          <span class="region-tag">게임 안내</span>
+          <h2>팔도 맛 기행 하는 법</h2>
+        </div>
+        <button id="btn-close-help" class="btn-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="help-steps">
+        <div class="help-step">
+          <div class="step-num">1</div>
+          <div>
+            <h4>지도 위를 자유롭게 이동해요</h4>
+            <p>태블릿에서는 화면 왼쪽의 <strong>방향키(조이스틱)</strong>를, 컴퓨터에서는 <strong>키보드 방향키(또는 WASD)</strong>를 눌러 캐릭터를 움직입니다. 가고 싶은 지역 핀을 직접 눌러도 이동해요!</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="step-num">2</div>
+          <div>
+            <h4>지역별 사회·지리 퀴즈 20문제를 풀어요</h4>
+            <p>전국 10개 지역마다 <strong>지리 퀴즈 1문제 + 사회·인문 퀴즈 1문제</strong>가 있습니다. 정답을 맞히면 그 지역의 맛있는 특산물을 얻습니다.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <div class="step-num">3</div>
+          <div>
+            <h4>나만의 팔도 밥상을 차리고 저장해요</h4>
+            <p>상단의 <strong>[🍚 밥상 차리기]</strong> 버튼을 눌러 밥, 국, 주반찬, 반찬, 후식을 골고루 올려보세요! 다양한 지역과 영양 균형을 맞추면 특별 칭호를 받고, 완성된 밥상을 이미지로 저장할 수 있어요.</p>
+          </div>
+        </div>
+      </div>
+      <div class="help-footer">
+        <button id="btn-start-play" class="btn-primary" type="button">탐험 시작하기!</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

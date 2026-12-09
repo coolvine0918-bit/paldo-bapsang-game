@@ -1,0 +1,16 @@
+{
+  "name": "팔도 맛 기행: 우리 땅 밥상 차리기",
+  "short_name": "팔도 맛 기행",
+  "description": "중학교 1학년 사회·지리 수업용 한국 지도 탐험 및 지역 특산물 밥상 차리기 웹앱",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FBF6EC",
+  "theme_color": "#C85A32",
+  "icons": [
+    {
+      "src": "assets/traveler_char.png",
+      "sizes": "320x320",
+      "type": "image/png"
+    }
+  ]
+}
