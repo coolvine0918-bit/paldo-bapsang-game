@@ -10,6 +10,6 @@
  * (참고) config.js를 수정하지 않고도 게임 주소 뒤에 ?sheet=웹앱URL 을 붙여 접속하면 바로 연동됩니다.
  */
 window.PALDO_CONFIG = {
-  GOOGLE_SHEET_WEBAPP_URL: "",
+  GOOGLE_SHEET_WEBAPP_URL: "https://script.google.com/macros/s/AKfycbxyfIx4jqfuzCIGse_FBpSP1ed0XaYcxXA-9LJLOeo35gPXU0F7gWPST8ic6ZuqTZnsoA/exec",
   TIME_ATTACK_SECONDS: 300
 };
