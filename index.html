@@ -27,6 +27,13 @@
       </div>
 
       <div class="hud-stats">
+        <div class="stat-pill stat-timer" id="stat-timer-pill" title="남은 시간 또는 경과 시간">
+          <span class="stat-label" id="stat-timer-label">남은시간</span>
+          <strong id="stat-timer">05:00</strong>
+        </div>
+        <div class="stat-pill stat-combo hidden" id="stat-combo-pill" title="연속 원샷 정답 콤보">
+          <strong>🔥 <span id="stat-combo">0</span>콤보</strong>
+        </div>
         <div class="stat-pill" title="해결한 퀴즈 수">
           <span class="stat-label">퀴즈</span>
           <strong id="stat-quiz">0 / 20</strong>
@@ -46,7 +53,9 @@
           <span>🍚 밥상 차리기</span>
           <span id="bapsang-badge" class="badge-dot hidden"></span>
         </button>
+        <button id="btn-finish-game" class="btn-secondary" type="button" title="도전을 마치고 결과·기록을 제출합니다">🏁 제출</button>
         <button id="btn-open-dex" class="btn-secondary" type="button">📖 도감</button>
+        <button id="btn-restart-game" class="btn-icon" type="button" aria-label="새 기록 도전" title="새 기록 도전">🔄</button>
         <button id="btn-sound" class="btn-icon" type="button" aria-label="효과음 켜기/끄기" title="효과음">🔊</button>
         <button id="btn-help" class="btn-icon" type="button" aria-label="도움말" title="도움말">?</button>
       </div>
@@ -205,7 +214,8 @@
           <!-- Student Name & Save PNG -->
           <div class="bapsang-export-bar">
             <input type="text" id="student-name-input" placeholder="이름 입력 (예: 1학년 3반 홍길동)" maxlength="20" />
-            <button id="btn-save-bapsang" class="btn-primary" type="button">📸 인증샷 저장</button>
+            <button id="btn-save-bapsang" class="btn-secondary" type="button">📸 인증샷</button>
+            <button id="btn-open-result" class="btn-primary" type="button">📊 기록 제출·종료</button>
           </div>
         </div>
 
@@ -277,13 +287,140 @@
             <p>상단의 <strong>[🍚 밥상 차리기]</strong> 버튼을 눌러 밥, 국, 주반찬, 반찬, 후식을 골고루 올려보세요! 다양한 지역과 영양 균형을 맞추면 특별 칭호를 받고, 완성된 밥상을 이미지로 저장할 수 있어요.</p>
           </div>
         </div>
+        <div class="help-step">
+          <div class="step-num">4</div>
+          <div>
+            <h4>고득점 & 기록 경쟁 규칙!</h4>
+            <p>한 번에 맞히면 <strong>원샷 +150점</strong>과 연속 <strong>🔥 콤보 보너스</strong>를 받습니다. 틀리면 <strong>-20점</strong>(5분 타임어택에서는 <strong>-5초</strong>)이 차감되니 신중하게 풀어보세요! 끝난 뒤 <strong>[📊 구글 시트에 기록 제출]</strong>을 누르면 선생님 기록표에 저장됩니다.</p>
+          </div>
+        </div>
       </div>
       <div class="help-footer">
-        <button id="btn-start-play" class="btn-primary" type="button">탐험 시작하기!</button>
+        <button id="btn-start-play" class="btn-primary" type="button">탐험 계속하기!</button>
       </div>
     </div>
   </div>
 
+  <!-- Start / Mode Selection Modal -->
+  <div id="start-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card start-card">
+      <div class="start-hero">
+        <span class="region-tag">중1 사회·지리 실전 도전</span>
+        <h2>팔도 맛 기행 : 밥상 쟁탈전</h2>
+        <p class="start-subtitle">신중하게 원샷 정답을 노리고, 최고의 팔도 밥상을 차려 친구들과 기록을 겨뤄보세요!</p>
+      </div>
+
+      <div class="start-form-group">
+        <label for="start-name-input" class="input-label">학번 · 이름</label>
+        <input type="text" id="start-name-input" class="text-input-lg" placeholder="예: 10315 홍길동" maxlength="20" />
+      </div>
+
+      <div class="start-form-group">
+        <span class="input-label">도전 모드 선택</span>
+        <div class="mode-options" id="mode-options">
+          <label class="mode-card selected" data-mode="timeattack">
+            <input type="radio" name="game-mode" value="timeattack" checked />
+            <div class="mode-card-head">
+              <strong>⏱️ 5분 타임어택</strong>
+              <span class="mode-badge">추천 · 수업용</span>
+            </div>
+            <p>5분 안에 최대한 높은 점수에 도전! 오답 시 <b>-20점·-5초</b>, 20문제+밥상 조기 완주 시 <b>남은 시간 보너스</b>!</p>
+          </label>
+          <label class="mode-card" data-mode="speedrun">
+            <input type="radio" name="game-mode" value="speedrun" />
+            <div class="mode-card-head">
+              <strong>🏁 자유 스피드런</strong>
+              <span class="mode-badge secondary">시간 무제한</span>
+            </div>
+            <p>시간 제한 없이 20문제 완주! <b>원샷 정확도</b>와 <b>최단 클리어 시간</b> 기록에 도전하세요.</p>
+          </label>
+        </div>
+      </div>
+
+      <div class="start-rules-box">
+        <span>🎯 원샷 정답 <b>+150점</b></span>
+        <span>🔥 연속 콤보 <b>최대 +100점</b></span>
+        <span>⚠️ 오답 <b>-20점</b></span>
+      </div>
+
+      <div class="start-actions">
+        <button id="btn-resume-challenge" class="btn-secondary hidden" type="button">이어서 하기</button>
+        <button id="btn-start-challenge" class="btn-primary btn-lg" type="button">🚀 도전 시작!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Final Result & Google Sheet Submit Modal -->
+  <div id="result-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card result-card">
+      <div class="modal-header">
+        <div>
+          <span class="region-tag" id="result-reason-tag">도전 완료</span>
+          <h2>최종 탐험 성적표</h2>
+        </div>
+        <button id="btn-close-result" class="btn-close" type="button" aria-label="닫기">✕</button>
+      </div>
+
+      <div class="result-rank-banner">
+        <div class="rank-badge rank-a" id="result-rank-badge">A</div>
+        <div class="rank-info">
+          <span class="rank-meta" id="result-meta">탐험가 · 5분 타임어택</span>
+          <h3 id="result-rank-title">조선 미식가</h3>
+          <p class="rank-total-score">최종 점수 <strong id="result-total-score">0점</strong></p>
+        </div>
+      </div>
+
+      <div class="result-grid">
+        <div class="result-stat">
+          <span>탐험 점수</span>
+          <strong id="res-quiz-score">0점</strong>
+        </div>
+        <div class="result-stat">
+          <span>밥상 점수</span>
+          <strong id="res-bapsang-score">0점</strong>
+        </div>
+        <div class="result-stat">
+          <span>시간 보너스</span>
+          <strong id="res-time-bonus">+0점</strong>
+        </div>
+        <div class="result-stat">
+          <span>해결 퀴즈</span>
+          <strong id="res-solved">0 / 20</strong>
+        </div>
+        <div class="result-stat">
+          <span>원샷 정확도</span>
+          <strong id="res-accuracy">0%</strong>
+        </div>
+        <div class="result-stat">
+          <span>최대 콤보</span>
+          <strong id="res-max-combo">0콤보</strong>
+        </div>
+        <div class="result-stat">
+          <span>소요 시간</span>
+          <strong id="res-elapsed">00:00</strong>
+        </div>
+        <div class="result-stat">
+          <span>밥상 칭호</span>
+          <strong id="res-bapsang-title">-</strong>
+        </div>
+      </div>
+
+      <div class="sheet-submit-box">
+        <div class="sheet-input-row">
+          <input type="text" id="result-name-input" placeholder="이름 입력 (예: 10315 홍길동)" maxlength="20" />
+          <button id="btn-submit-sheet" class="btn-primary" type="button">📊 구글 시트에 기록 제출</button>
+        </div>
+        <p id="sheet-submit-status" class="sheet-status">제출 버튼을 누르면 선생님 구글 시트에 내 점수와 기록이 저장됩니다.</p>
+      </div>
+
+      <div class="result-actions">
+        <button id="btn-save-result-png" class="btn-secondary" type="button">📸 성적표 인증샷 저장</button>
+        <button id="btn-result-restart" class="btn-primary" type="button">🔄 새 기록 도전하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
